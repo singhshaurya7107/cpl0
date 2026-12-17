@@ -1,0 +1,839 @@
+/* ==========================================================================
+   CPL MASTERPIECE ENGINE — UNO MOBILE 3D ARENA + 20 HIGH-CRAFT TRANSITIONS
+   Zero-touch on Offline CPL logic; enhances both Online & Offline UI globally
+========================================================================== */
+
+:root {
+    --mp-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --mp-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --mp-uno-red: #FF2E4C;
+    --mp-uno-red-dark: #9E0B22;
+    --mp-neon-cyan: #38BDF8;
+    --mp-neon-gold: #FFE066;
+}
+
+/* ==========================================================================
+   1. MOBILE LANDSCAPE ROTATION LOCK & OVERLAY (ONLINE ARENA)
+========================================================================== */
+#cpl-rotate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25000;
+    background: radial-gradient(circle at center, #1a1204 0%, #050507 80%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    backdrop-filter: blur(16px);
+}
+body.cpl-arena-active.cpl-portrait-block #cpl-rotate-overlay {
+    display: flex;
+}
+.rotate-phone-icon {
+    width: 68px;
+    height: 112px;
+    border: 3px solid var(--accent-bright);
+    border-radius: 14px;
+    position: relative;
+    margin-bottom: 24px;
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+    animation: cplRotatePhone 2.2s var(--mp-spring) infinite;
+}
+.rotate-phone-icon::after {
+    content: '♠';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--accent-bright);
+}
+@keyframes cplRotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+}
+.rotate-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: var(--accent-bright);
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+.rotate-sub {
+    font-size: 0.86rem;
+    color: var(--text-gray);
+    max-width: 310px;
+    margin-bottom: 20px;
+    line-height: 1.45;
+}
+
+/* ==========================================================================
+   2. UNO MOBILE-STYLE 3D IMMERSIVE ONLINE ARENA
+========================================================================== */
+body.cpl-arena-active header,
+body.cpl-arena-active .online-identity-bar,
+body.cpl-arena-active #offline-secret-footer {
+    display: none !important;
+}
+body.cpl-arena-active #section-online-trump {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100vw !important;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+body.cpl-arena-active #online-view-arena {
+    position: fixed;
+    inset: 0;
+    max-width: 100vw !important;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    z-index: 100;
+    background: radial-gradient(ellipse at 50% 45%, #19122b 0%, #090612 65%, #030207 100%);
+    overflow: hidden;
+}
+
+/* Hide legacy bulky HUD & side-column when in UNO Arena mode */
+body.cpl-arena-active .trump-hud-bar {
+    display: none !important;
+}
+body.cpl-arena-active .trump-arena-layout {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    position: relative;
+}
+
+/* 3D Stadium Felt Table */
+body.cpl-arena-active .trump-table-felt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    perspective: 1100px;
+    overflow: hidden;
+}
+
+/* Glowing Circular Stadium Table Disc in Center */
+body.cpl-arena-active .felt-inner-ring {
+    position: absolute;
+    inset: auto;
+    width: min(74vw, 760px);
+    height: min(64vh, 430px);
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotateX(24deg);
+    border-radius: 50%;
+    border: 4px solid rgba(255, 224, 102, 0.42);
+    background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.06) 0%, transparent 62%),
+        radial-gradient(ellipse at center, rgba(16, 185, 129, 0.14) 0%, rgba(0, 0, 0, 0.45) 100%);
+    box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.9),
+        0 0 40px rgba(212, 175, 55, 0.18),
+        inset 0 0 55px rgba(0, 0, 0, 0.72);
+    pointer-events: none;
+}
+
+/* UNO-Style Glowing Rotating Directional Turn Ring */
+.uno-turn-ring {
+    position: absolute;
+    width: min(36vw, 310px);
+    height: min(36vw, 310px);
+    max-height: 250px;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotateX(26deg);
+    border-radius: 50%;
+    border: 3px dashed rgba(16, 185, 129, 0.55);
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.25), inset 0 0 22px rgba(212, 175, 55, 0.14);
+    pointer-events: none;
+    z-index: 4;
+    animation: unoRingSpin 14s linear infinite;
+}
+.uno-turn-ring::before,
+.uno-turn-ring::after {
+    content: '➤';
+    position: absolute;
+    font-size: 1.25rem;
+    color: #34D399;
+    text-shadow: 0 0 12px #10B981;
+}
+.uno-turn-ring::before { top: -12px; left: 50%; transform: translateX(-50%); }
+.uno-turn-ring::after { bottom: -12px; left: 50%; transform: translateX(-50%) rotate(180deg); }
+@keyframes unoRingSpin {
+    from { transform: translate(-50%, -50%) rotateX(26deg) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotateX(26deg) rotate(360deg); }
+}
+
+/* UNO CORNER HUD ELEMENTS */
+.uno-hud-tl {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    z-index: 160;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.uno-pill {
+    background: rgba(8, 10, 18, 0.88);
+    border: 1.5px solid var(--accent-dark);
+    color: var(--accent-bright);
+    padding: 5px 12px;
+    border-radius: 22px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+}
+.uno-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: rgba(12, 14, 22, 0.9);
+    color: var(--accent-bright);
+    font-weight: 900;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    transition: transform 0.2s var(--mp-bounce);
+}
+.uno-icon-btn:hover { transform: scale(1.1); background: var(--accent); color: #000; }
+
+/* TOP-RIGHT ANGLED JUMBOTRON SCOREBOARD */
+.uno-jumbotron {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 160;
+    background: linear-gradient(145deg, rgba(22, 18, 42, 0.94), rgba(10, 10, 18, 0.96));
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 8px 14px;
+    min-width: 195px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), 0 0 22px rgba(212, 175, 55, 0.22);
+    transform: perspective(600px) rotateY(-8deg);
+    transform-origin: top right;
+}
+.uno-jumbo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-gray);
+    margin-bottom: 4px;
+}
+.uno-jumbo-scores {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+.uno-jumbo-teamA { color: var(--team-a-color); }
+.uno-jumbo-teamB { color: var(--team-b-color); }
+.uno-jumbo-trump {
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid var(--accent);
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: var(--accent-bright);
+    cursor: pointer;
+}
+
+/* LIQUID KOT METER (Transition #10: Liquid Heart / Glass Fill) */
+.uno-liquid-kot {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #FCA5A5;
+}
+.liquid-vessel {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #F43F5E;
+    background: rgba(15, 5, 10, 0.9);
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
+}
+.liquid-fill {
+    position: absolute;
+    left: -25%;
+    bottom: 0;
+    width: 150%;
+    height: var(--kot-pct, 0%);
+    background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+    transition: height 0.65s var(--mp-bounce);
+}
+.liquid-fill::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 200%;
+    height: 12px;
+    border-radius: 45%;
+    background: rgba(255, 255, 255, 0.35);
+    animation: liquidSlosh 2.2s ease-in-out infinite;
+}
+.liquid-vessel.sloshing .liquid-fill {
+    animation: liquidSurge 0.55s ease-out;
+}
+@keyframes liquidSlosh {
+    0%, 100% { transform: translateX(0) rotate(-3deg); }
+    50% { transform: translateX(-20%) rotate(4deg); }
+}
+@keyframes liquidSurge {
+    0% { transform: scaleY(1.22) skewX(-6deg); }
+    50% { transform: scaleY(0.92) skewX(5deg); }
+    100% { transform: scaleY(1) skewX(0deg); }
+}
+
+/* BOTTOM-LEFT FLOATING CHAT BUTTON & ORIGIN-AWARE DRAWER */
+.uno-chat-fab {
+    position: fixed;
+    bottom: 18px;
+    left: 16px;
+    z-index: 220;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-bright);
+    background: linear-gradient(135deg, #1E293B, #090D16);
+    color: var(--accent-bright);
+    font-size: 1.45rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 175, 55, 0.3);
+    transition: transform 0.22s var(--mp-bounce);
+}
+.uno-chat-fab span { font-size: 0.54rem; font-weight: 800; letter-spacing: 0.5px; margin-top: -2px; }
+.uno-chat-fab:hover { transform: scale(1.08); }
+
+body.cpl-arena-active .trump-chat-sidebar {
+    position: fixed !important;
+    bottom: 82px;
+    left: 16px;
+    width: min(330px, 86vw);
+    height: min(390px, 68vh) !important;
+    max-height: 68vh !important;
+    z-index: 215;
+    transform-origin: bottom left;
+    transform: scale(0.05);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.34s var(--mp-spring), opacity 0.24s ease;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.95), 0 0 0 1.5px var(--accent);
+}
+body.cpl-arena-active .trump-chat-sidebar.uno-drawer-open {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* BOTTOM-RIGHT UNO-STYLE BIG RED/GOLD CONTEXTUAL ACTION BUTTON */
+.uno-action-orb {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 220;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 3px solid #FFF;
+    background: radial-gradient(circle at 32% 28%, #FF6B81 0%, var(--mp-uno-red) 55%, var(--mp-uno-red-dark) 100%);
+    color: #FFF;
+    font-family: 'Cinzel', 'Poppins', sans-serif;
+    font-weight: 900;
+    font-size: 0.74rem;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    box-shadow:
+        0 10px 26px rgba(225, 29, 72, 0.55),
+        0 0 0 4px rgba(255, 255, 255, 0.14),
+        inset 0 3px 8px rgba(255, 255, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    user-select: none;
+    transition: transform 0.2s var(--mp-bounce), box-shadow 0.2s ease;
+}
+.uno-action-orb:hover { transform: scale(1.08); }
+.uno-action-orb.orb-green {
+    background: radial-gradient(circle at 32% 28%, #34D399 0%, #059669 60%, #064E3B 100%);
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.55), 0 0 0 4px rgba(16, 185, 129, 0.22);
+}
+.uno-action-orb.orb-gold {
+    background: radial-gradient(circle at 32% 28%, #FFF099 0%, #D4AF37 60%, #8A6914 100%);
+    color: #000;
+    box-shadow: 0 10px 26px rgba(212, 175, 55, 0.55), 0 0 0 4px rgba(255, 224, 102, 0.22);
+}
+
+/* ANGLED OPPONENT CARD FANS (UNO MOBILE STYLE) */
+.uno-opp-fan {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 8;
+}
+.uno-opp-fan .opp-mini-back {
+    width: 22px;
+    height: 32px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #2A1F0D, #080603);
+    border: 1.2px solid var(--accent-bright);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+    margin-left: -13px;
+    transform: rotate(var(--fan-a, 0deg));
+    transition: transform 0.3s var(--mp-spring);
+}
+.uno-opp-fan .opp-mini-back:first-child { margin-left: 0; }
+
+.seat-north .uno-opp-fan { bottom: -26px; left: 50%; transform: translateX(-50%); }
+.seat-west .uno-opp-fan { right: -34px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+.seat-east .uno-opp-fan { left: -34px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+
+/* REPOSITION BOTTOM HAND TRAY OVERLAID LIKE UNO MOBILE */
+body.cpl-arena-active .my-hand-panel {
+    position: fixed !important;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(76vw, 760px);
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    padding: 0 8px 6px !important;
+    margin: 0 !important;
+    z-index: 180;
+    pointer-events: none;
+}
+body.cpl-arena-active .my-hand-header {
+    display: none !important;
+}
+body.cpl-arena-active .selected-card-action-bar {
+    pointer-events: auto;
+    margin-bottom: 6px;
+}
+body.cpl-arena-active .my-hand-cards {
+    pointer-events: auto;
+    min-height: 108px;
+    padding: 16px 12px 4px !important;
+}
+body.cpl-arena-active .table-seat.seat-south {
+    bottom: 10px;
+    left: 86px;
+    transform: none !important;
+}
+body.cpl-arena-active .table-won-pile.pile-team-a {
+    bottom: 84px;
+    left: 16px;
+}
+body.cpl-arena-active .table-won-pile.pile-team-b {
+    top: 108px;
+    right: 16px;
+}
+
+/* Compact Landscape Mobile Tuning */
+@media (max-height: 500px) and (orientation: landscape) {
+    body.cpl-arena-active .playing-card {
+        width: 56px;
+        height: 82px;
+        padding: 3px 4px;
+    }
+    body.cpl-arena-active .playing-card .c-rank { font-size: 0.92rem; }
+    body.cpl-arena-active .playing-card .c-suit-sm { font-size: 0.7rem; }
+    body.cpl-arena-active .my-hand-cards.fan-grip-mode .playing-card {
+        margin-left: -20px;
+    }
+    body.cpl-arena-active .center-trick-zone {
+        width: 220px;
+        height: 175px;
+    }
+    body.cpl-arena-active .trick-slot {
+        width: 56px;
+        height: 80px;
+    }
+    .uno-jumbotron { padding: 5px 10px; min-width: 155px; }
+    .uno-jumbo-scores { font-size: 1rem; }
+    .uno-action-orb { width: 64px; height: 64px; font-size: 0.65rem; bottom: 10px; right: 12px; }
+    .uno-chat-fab { width: 46px; height: 46px; font-size: 1.2rem; bottom: 10px; left: 12px; }
+    body.cpl-arena-active .table-seat.seat-south { left: 68px; bottom: 8px; }
+    body.cpl-arena-active .table-won-pile { display: none !important; }
+}
+
+/* ==========================================================================
+   3. ALL 20 HIGH-CRAFT TRANSITIONS (GLOBAL: ONLINE + OFFLINE)
+========================================================================== */
+
+/* #1 TOGGLE SQUASH — knob stretches as it slides, then lands round */
+.mp-squash-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+.mp-squash-track {
+    width: 46px;
+    height: 24px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1.5px solid var(--border-light);
+    position: relative;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+.mp-squash-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    transition: transform 0.34s var(--mp-bounce), width 0.16s ease, background 0.25s ease;
+}
+.mp-squash-toggle.is-on .mp-squash-track {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: #10B981;
+}
+.mp-squash-toggle.is-on .mp-squash-knob {
+    transform: translateX(22px);
+    background: #34D399;
+}
+.mp-squash-toggle.squashing .mp-squash-knob {
+    width: 26px;
+}
+
+/* #2 HOLD TO CONFIRM — fills while holding, drains back if released early */
+.mp-hold-confirm {
+    position: relative;
+    overflow: hidden;
+}
+.mp-hold-confirm::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 224, 102, 0.38));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s ease-out;
+    pointer-events: none;
+}
+.mp-hold-confirm.holding::before {
+    transform: scaleX(1);
+    transition: transform 1.15s linear;
+}
+
+/* #3 MAGNETIC BUTTON — leans toward cursor, label leans further */
+.mp-magnetic {
+    transition: transform 0.22s var(--mp-spring);
+    will-change: transform;
+}
+.mp-magnetic-label {
+    display: inline-block;
+    transition: transform 0.22s var(--mp-spring);
+    pointer-events: none;
+}
+
+/* #4 TAB PILL GLIDE — front edge moves first, back catches up */
+.mp-glide-container {
+    position: relative !important;
+}
+.mp-glide-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.42);
+    pointer-events: none;
+    z-index: 0;
+    transition:
+        left 0.34s var(--mp-spring),
+        width 0.34s var(--mp-bounce);
+}
+.mp-glide-container > button {
+    position: relative;
+    z-index: 1;
+}
+
+/* #5 SKELETON HANDOFF — shimmer reveals content with no hard swap */
+.mp-skeleton-handoff {
+    position: relative;
+    overflow: hidden;
+}
+.mp-skeleton-handoff::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 224, 102, 0.16) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: mpSkeletonSweep 0.75s var(--mp-spring) forwards;
+    pointer-events: none;
+}
+@keyframes mpSkeletonSweep {
+    to { transform: translateX(100%); }
+}
+
+/* #6 BUTTON TO PROGRESS — button morphs into progress bar then turns back */
+.mp-btn-progress {
+    position: relative;
+    overflow: hidden;
+    transition: border-radius 0.25s ease, transform 0.25s var(--mp-spring);
+}
+.mp-btn-progress.is-loading {
+    color: transparent !important;
+    pointer-events: none;
+    border-radius: 999px !important;
+}
+.mp-btn-progress.is-loading::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #10B981, #FFE066);
+    animation: mpProgressFill 0.85s var(--mp-spring) forwards;
+}
+@keyframes mpProgressFill {
+    0% { width: 12%; }
+    65% { width: 82%; }
+    100% { width: 100%; }
+}
+
+/* #7 ORIGIN-AWARE MENU — modals & drawers grow from clicked trigger */
+.modal-overlay .modal-content.mp-origin-pop {
+    animation: mpOriginExpand 0.32s var(--mp-spring) forwards !important;
+}
+@keyframes mpOriginExpand {
+    0% { transform: scale(0.25); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* #8 SEARCH EXPAND — icon unrolls into input field and slides aside */
+.mp-search-expand {
+    display: inline-flex;
+    align-items: center;
+    background: #141418;
+    border: 1.5px solid var(--border-light);
+    border-radius: 999px;
+    padding: 4px 8px;
+    width: 40px;
+    overflow: hidden;
+    transition: width 0.36s var(--mp-spring), border-color 0.25s ease;
+    cursor: pointer;
+}
+.mp-search-expand.expanded {
+    width: 220px;
+    border-color: var(--accent);
+}
+.mp-search-expand .mp-search-icon {
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    margin-right: 6px;
+    transition: transform 0.32s var(--mp-spring);
+}
+.mp-search-expand.expanded .mp-search-icon {
+    transform: rotate(-12deg) scale(0.92);
+}
+.mp-search-expand input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-size: 0.8rem;
+    width: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease 0.1s;
+}
+.mp-search-expand.expanded input {
+    opacity: 1;
+}
+
+/* #9 VELOCITY TILT & #14 DRAG LIFT — cards lift, shadow grows, neighbors part */
+.my-hand-cards .playing-card {
+    transition: transform 0.24s var(--mp-spring), margin 0.24s var(--mp-spring), box-shadow 0.24s ease;
+}
+.my-hand-cards .playing-card.mp-drag-lifted {
+    transform: translateY(-34px) scale(1.14) rotate(var(--vel-tilt, 0deg)) !important;
+    box-shadow: 0 26px 46px rgba(0, 0, 0, 0.92), 0 0 0 3px var(--accent-bright) !important;
+    z-index: 80 !important;
+}
+.my-hand-cards .playing-card.mp-part-left {
+    transform: translateX(-14px) translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) !important;
+}
+.my-hand-cards .playing-card.mp-part-right {
+    transform: translateX(14px) translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) !important;
+}
+
+/* #11 DARK-MODE / ARENA THEME WIPE — ink spreads radially from clicked button */
+#cpl-ink-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 24000;
+    pointer-events: none;
+    clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%));
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.22), rgba(10, 14, 24, 0.55));
+    opacity: 0;
+}
+#cpl-ink-wipe.wiping {
+    animation: mpInkWipe 0.65s var(--mp-spring) forwards;
+}
+@keyframes mpInkWipe {
+    0% { clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 1; }
+    65% { clip-path: circle(140% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0.75; }
+    100% { clip-path: circle(150% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0; }
+}
+
+/* #12 NUMBER ODOMETER — digits roll vertically into place */
+.mp-odo-roll {
+    display: inline-block;
+    animation: mpOdoTick 0.36s var(--mp-spring);
+}
+@keyframes mpOdoTick {
+    0% { transform: translateY(65%); opacity: 0; filter: blur(2px); }
+    100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+}
+
+/* #15 AVATAR FAN-OUT — stacked faces spread apart on hover */
+.mp-avatar-stack {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 4px;
+}
+.mp-avatar-stack .mp-stack-item {
+    margin-left: -12px;
+    transition: margin 0.28s var(--mp-bounce), transform 0.28s var(--mp-bounce);
+}
+.mp-avatar-stack .mp-stack-item:first-child { margin-left: 0; }
+.mp-avatar-stack:hover .mp-stack-item {
+    margin-left: 4px;
+    transform: translateY(-3px) scale(1.08);
+}
+
+/* #16 TOAST STACK — notifications compress into a pile, then expand on hover/tap */
+.cpl-toast-container {
+    align-items: center;
+}
+.cpl-toast-container .cpl-toast-item {
+    width: 100%;
+    transition: transform 0.3s var(--mp-spring), margin-top 0.3s var(--mp-spring), opacity 0.25s ease;
+}
+.cpl-toast-container:not(:hover) .cpl-toast-item:not(:last-child) {
+    margin-bottom: -34px;
+    transform: scale(0.93);
+    opacity: 0.72;
+}
+.cpl-toast-container:hover .cpl-toast-item {
+    margin-bottom: 0;
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* #17 SWIPE ACTIONS — row slides and actions stretch in behind it */
+.active-room-item,
+.timeline-item {
+    transition: transform 0.26s var(--mp-spring), opacity 0.26s ease, max-height 0.32s ease;
+}
+
+/* #18 CHECKMARK DRAW — circle closes and tick draws itself */
+.mp-check-svg {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    margin-left: 6px;
+}
+.mp-check-circle {
+    fill: none;
+    stroke: #34D399;
+    stroke-width: 2.5;
+    stroke-dasharray: 66;
+    stroke-dashoffset: 66;
+    animation: mpDrawStroke 0.42s ease-out forwards;
+}
+.mp-check-tick {
+    fill: none;
+    stroke: #34D399;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 26;
+    stroke-dashoffset: 26;
+    animation: mpDrawStroke 0.3s ease-out 0.28s forwards;
+}
+@keyframes mpDrawStroke {
+    to { stroke-dashoffset: 0; }
+}
+
+/* #19 CAROUSEL DEPTH — side cards shrink & soften, centre/selected stays sharp */
+.arena-selector-grid .arena-card {
+    transition: transform 0.34s var(--mp-spring), filter 0.34s ease, opacity 0.34s ease, border-color 0.25s ease;
+}
+.arena-selector-grid:has(.arena-card.selected) .arena-card:not(.selected) {
+    transform: scale(0.94);
+    opacity: 0.76;
+    filter: blur(0.45px);
+}
+.arena-selector-grid .arena-card.selected,
+.arena-selector-grid .arena-card:hover {
+    transform: scale(1.03) translateY(-3px) !important;
+    opacity: 1 !important;
+    filter: none !important;
+    z-index: 4;
+}
+
+/* #20 DELETE COLLAPSE — row folds away and list closes the gap */
+.mp-delete-collapse {
+    animation: mpRowFoldAway 0.36s var(--mp-spring) forwards !important;
+    overflow: hidden !important;
+    pointer-events: none;
+}
+@keyframes mpRowFoldAway {
+    0% { transform: scaleY(1); opacity: 1; max-height: 120px; }
+    100% { transform: scaleY(0); opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; }
+}
