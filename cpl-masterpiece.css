@@ -1,772 +1,1399 @@
 /* ==========================================================================
-   CPL MASTERPIECE ENGINE v2 — ZERO-LAG 3D CHIPS, UNO LANDSCAPE ARENA & 20+ UX
-   Zero emojis • Hardware-accelerated • Offline CPL logic untouched
-========================================================================== */
+   CPL MASTERPIECE ENGINE v3.0 — LUXURY CASINO REDESIGN
+   - Authentic Obsidian, Velvet, Emerald & Brushed Champagne-Brass Palette
+   - 8 Ball Pool-Style Online Lobby & 6-Arena Depth Carousel
+   - UNO Mobile-Style 3D Perspective Landscape Online Trump Arena
+   - Elevated Offline CPL Standings, 3D Flip Hall of Fame & Records
+   - All 20 High-Craft Transitions (Hardware-Accelerated, Zero Blur Lag)
+   - Zero-Touch on app.js Core Rules, Firebase Sync, & Offline Logic
+   ========================================================================== */
 
 :root {
-    --mp-spring: cubic-bezier(0.22, 1, 0.36, 1);
-    --mp-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --mp-gold: #D4AF37;
-    --mp-gold-bright: #FFE066;
-    --mp-crimson: #E11D48;
-    --mp-crimson-dark: #881337;
-    --mp-emerald: #10B981;
-    --mp-obsidian: rgba(11, 12, 16, 0.92);
+  --cpl-obsidian: #07090d;
+  --cpl-obsidian-elev: #0d1118;
+  --cpl-surface: rgba(13, 17, 25, 0.94);
+  --cpl-surface-hi: rgba(19, 25, 36, 0.96);
+  --cpl-surface-felt: #0a261c;
+  --cpl-brass: #d4b472;
+  --cpl-brass-bright: #ebd29b;
+  --cpl-brass-dim: rgba(212, 180, 114, 0.24);
+  --cpl-brass-hairline: rgba(212, 180, 114, 0.16);
+  --cpl-ivory: #f3efe6;
+  --cpl-muted: #9aa5b6;
+  --cpl-crimson: #c73642;
+  --cpl-emerald: #179b6c;
+  --cpl-sapphire: #2a7ae4;
+  --cpl-radius-lg: 18px;
+  --cpl-radius-md: 12px;
+  --cpl-radius-sm: 8px;
+  --cpl-shadow-card: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --cpl-shadow-lift: 0 26px 56px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(212, 180, 114, 0.34);
+  --cpl-ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --cpl-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================
-   PERFORMANCE FIX: ELIMINATE HEAVY GPU BACKDROP-BLUR COMPOSITING LAG
-========================================================================== */
+   0. PERFORMANCE CORE — ELIMINATE BACKDROP-FILTER STALLS & LEGACY CANVAS
+   ========================================================================== */
 #bg-chips-canvas {
-    display: none !important;
-    pointer-events: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
-#cpl-hd-chips-canvas {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 0;
-    will-change: transform;
+
+#cpl-luxury-chips-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
 }
+
+/* Remove expensive per-frame backdrop-filter blurs over animating canvas */
 .card-panel,
-.flip-card-front,
-.flip-card-back,
-.nav-btn,
-.sound-toggle-btn {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-.card-panel {
-    background:
-        radial-gradient(600px circle at var(--spot-x, 50%) var(--spot-y, 0%), rgba(212, 175, 55, 0.09), transparent 45%),
-        linear-gradient(160deg, rgba(18, 18, 22, 0.95) 0%, rgba(10, 10, 13, 0.97) 100%) !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 224, 102, 0.14);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.mp-svg {
-    width: 16px;
-    height: 16px;
-    display: inline-block;
-    vertical-align: middle;
-    flex-shrink: 0;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.mp-svg-lg { width: 22px; height: 22px; }
-
-/* ==========================================================================
-   1. MOBILE LANDSCAPE ROTATION GUARD (ONLINE ARENA)
-========================================================================== */
-#cpl-rotate-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 25000;
-    background: radial-gradient(circle at center, #181308 0%, #050507 82%);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 28px;
-}
-body.cpl-arena-active.cpl-portrait-block #cpl-rotate-overlay {
-    display: flex;
-}
-.rotate-phone-frame {
-    width: 66px;
-    height: 112px;
-    border: 2.5px solid var(--mp-gold-bright);
-    border-radius: 14px;
-    position: relative;
-    margin-bottom: 24px;
-    box-shadow: 0 0 32px rgba(212, 175, 55, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--mp-gold-bright);
-    animation: cplRotateDevice 2.4s var(--mp-spring) infinite;
-}
-@keyframes cplRotateDevice {
-    0%, 18% { transform: rotate(0deg); }
-    48%, 78% { transform: rotate(-90deg); }
-    100% { transform: rotate(0deg); }
-}
-.rotate-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1.4rem;
-    letter-spacing: 1.5px;
-    color: var(--mp-gold-bright);
-    font-weight: 800;
-    margin-bottom: 8px;
-}
-.rotate-sub {
-    font-size: 0.85rem;
-    color: var(--text-gray);
-    max-width: 310px;
-    margin-bottom: 20px;
-    line-height: 1.5;
-}
-
-/* ==========================================================================
-   2. UNO MOBILE-STYLE 3D IMMERSIVE LANDSCAPE ONLINE ARENA
-========================================================================== */
-body.cpl-arena-active header,
-body.cpl-arena-active .online-identity-bar,
-body.cpl-arena-active #offline-secret-footer,
-body.cpl-arena-active #cpl-hd-chips-canvas {
-    display: none !important;
-}
-body.cpl-arena-active #section-online-trump {
-    padding: 0 !important;
-    margin: 0 !important;
-    max-width: 100vw !important;
-    height: 100dvh;
-    overflow: hidden;
-}
-body.cpl-arena-active #online-view-arena {
-    position: fixed;
-    inset: 0;
-    max-width: 100vw !important;
-    width: 100vw;
-    height: 100dvh;
-    margin: 0;
-    padding: 0;
-    z-index: 100;
-    background: radial-gradient(ellipse at 50% 45%, #161326 0%, #08070f 68%, #030306 100%);
-    overflow: hidden;
-}
-body.cpl-arena-active .trump-hud-bar {
-    display: none !important;
-}
-body.cpl-arena-active .trump-arena-layout {
-    display: block !important;
-    width: 100%;
-    height: 100%;
-    margin: 0 !important;
-    position: relative;
-}
-body.cpl-arena-active .trump-table-felt {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 100% !important;
-    border-radius: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    perspective: 1100px;
-    overflow: hidden;
-}
-
-/* 3D Perspective Stadium Table Surface */
-body.cpl-arena-active .felt-inner-ring {
-    position: absolute;
-    inset: auto;
-    width: min(74vw, 760px);
-    height: min(64vh, 430px);
-    top: 46%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotateX(24deg);
-    border-radius: 50%;
-    border: 3px solid rgba(212, 175, 55, 0.45);
-    background:
-        radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 0%, transparent 62%),
-        radial-gradient(ellipse at center, rgba(16, 185, 129, 0.13) 0%, rgba(0, 0, 0, 0.52) 100%);
-    box-shadow:
-        0 24px 65px rgba(0, 0, 0, 0.9),
-        0 0 36px rgba(212, 175, 55, 0.16),
-        inset 0 0 55px rgba(0, 0, 0, 0.72);
-    pointer-events: none;
-}
-
-/* Glowing Animated Turn Direction Ring */
-.uno-turn-ring {
-    position: absolute;
-    width: min(35vw, 300px);
-    height: min(35vw, 300px);
-    max-height: 240px;
-    top: 46%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotateX(26deg);
-    border-radius: 50%;
-    border: 2.5px dashed rgba(16, 185, 129, 0.55);
-    box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
-    pointer-events: none;
-    z-index: 4;
-    animation: unoRingSpin 16s linear infinite;
-}
-@keyframes unoRingSpin {
-    from { transform: translate(-50%, -50%) rotateX(26deg) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotateX(26deg) rotate(360deg); }
-}
-
-/* ISOLATED UNO HUD LAYER (OUTSIDE #section-online-trump) */
-#cpl-uno-hud-layer {
-    display: none;
-}
-body.cpl-arena-active #cpl-uno-hud-layer {
-    display: block;
-}
-
-.uno-hud-tl {
-    position: fixed;
-    top: 10px;
-    left: 12px;
-    z-index: 260;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.uno-pill {
-    background: var(--mp-obsidian);
-    border: 1.5px solid rgba(212, 175, 55, 0.5);
-    color: var(--mp-gold-bright);
-    padding: 5px 12px;
-    border-radius: 22px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
-}
-.uno-icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1.5px solid var(--mp-gold);
-    background: var(--mp-obsidian);
-    color: var(--mp-gold-bright);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
-    transition: transform 0.2s var(--mp-bounce), background 0.2s ease, color 0.2s ease;
-}
-.uno-icon-btn:hover { transform: scale(1.08); background: var(--mp-gold); color: #000; }
-
-/* TOP-RIGHT ANGLED JUMBOTRON SCOREBOARD */
-.uno-jumbotron {
-    position: fixed;
-    top: 10px;
-    right: 12px;
-    z-index: 260;
-    background: linear-gradient(145deg, rgba(18, 17, 28, 0.96), rgba(9, 9, 14, 0.98));
-    border: 1.5px solid var(--mp-gold);
-    border-radius: 14px;
-    padding: 8px 14px;
-    min-width: 196px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 175, 55, 0.18);
-    transform: perspective(600px) rotateY(-8deg);
-    transform-origin: top right;
-}
-.uno-jumbo-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: var(--text-gray);
-    margin-bottom: 4px;
-}
-.uno-jumbo-scores {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-family: 'Cinzel', serif;
-    font-size: 1.25rem;
-    font-weight: 900;
-}
-.uno-jumbo-teamA { color: var(--team-a-color); }
-.uno-jumbo-teamB { color: var(--team-b-color); }
-.uno-jumbo-trump {
-    font-size: 0.74rem;
-    font-weight: 800;
-    background: rgba(212, 175, 55, 0.14);
-    border: 1px solid rgba(212, 175, 55, 0.6);
-    padding: 2px 8px;
-    border-radius: 10px;
-    color: var(--mp-gold-bright);
-    cursor: pointer;
-}
-
-/* #10 LIQUID HEART / LIQUID KOT VESSEL */
-.uno-liquid-kot {
-    margin-top: 6px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #FDA4AF;
-}
-.liquid-vessel {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 1.5px solid #F43F5E;
-    background: rgba(15, 5, 10, 0.92);
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
-}
-.liquid-fill {
-    position: absolute;
-    left: -25%;
-    bottom: 0;
-    width: 150%;
-    height: var(--kot-pct, 0%);
-    background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
-    transition: height 0.65s var(--mp-bounce);
-}
-.liquid-fill::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: 0;
-    width: 200%;
-    height: 10px;
-    border-radius: 45%;
-    background: rgba(255, 255, 255, 0.35);
-    animation: liquidSlosh 2.2s ease-in-out infinite;
-}
-.liquid-vessel.sloshing .liquid-fill {
-    animation: liquidSurge 0.55s ease-out;
-}
-@keyframes liquidSlosh {
-    0%, 100% { transform: translateX(0) rotate(-3deg); }
-    50% { transform: translateX(-20%) rotate(4deg); }
-}
-@keyframes liquidSurge {
-    0% { transform: scaleY(1.22) skewX(-6deg); }
-    50% { transform: scaleY(0.92) skewX(5deg); }
-    100% { transform: scaleY(1) skewX(0deg); }
-}
-
-/* BOTTOM-LEFT CHAT FAB & ORIGIN-AWARE DRAWER */
-.uno-chat-fab {
-    position: fixed;
-    bottom: 18px;
-    left: 16px;
-    z-index: 260;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    border: 1.5px solid var(--mp-gold-bright);
-    background: linear-gradient(145deg, #1a1c26, #090a0f);
-    color: var(--mp-gold-bright);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 16px rgba(212, 175, 55, 0.25);
-    transition: transform 0.22s var(--mp-bounce);
-}
-.uno-chat-fab span { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.7px; }
-.uno-chat-fab:hover { transform: scale(1.08); }
-
-body.cpl-arena-active .trump-chat-sidebar {
-    position: fixed !important;
-    bottom: 82px;
-    left: 16px;
-    width: min(330px, 86vw);
-    height: min(380px, 66vh) !important;
-    max-height: 66vh !important;
-    z-index: 255;
-    transform-origin: bottom left;
-    transform: scale(0.05);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.34s var(--mp-spring), opacity 0.22s ease;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.95), 0 0 0 1.5px var(--mp-gold);
-}
-body.cpl-arena-active .trump-chat-sidebar.uno-drawer-open {
-    transform: scale(1);
-    opacity: 1;
-    pointer-events: auto;
-}
-
-/* BOTTOM-RIGHT UNO-STYLE CONTEXTUAL ACTION ORB */
-.uno-action-orb {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    z-index: 260;
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    border: 2.5px solid rgba(255, 255, 255, 0.9);
-    background: radial-gradient(circle at 32% 26%, #FB7185 0%, var(--mp-crimson) 55%, var(--mp-crimson-dark) 100%);
-    color: #FFF;
-    font-family: 'Cinzel', 'Poppins', sans-serif;
-    font-weight: 900;
-    font-size: 0.68rem;
-    letter-spacing: 0.6px;
-    line-height: 1.2;
-    text-align: center;
-    cursor: pointer;
-    box-shadow:
-        0 10px 26px rgba(225, 29, 72, 0.52),
-        0 0 0 4px rgba(255, 255, 255, 0.12),
-        inset 0 3px 8px rgba(255, 255, 255, 0.35);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 6px;
-    user-select: none;
-    transition: transform 0.2s var(--mp-bounce), box-shadow 0.2s ease;
-}
-.uno-action-orb:hover { transform: scale(1.08); }
-.uno-action-orb.orb-green {
-    background: radial-gradient(circle at 32% 26%, #34D399 0%, #059669 60%, #064E3B 100%);
-    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.52), 0 0 0 4px rgba(16, 185, 129, 0.2);
-}
-.uno-action-orb.orb-gold {
-    background: radial-gradient(circle at 32% 26%, #FFF099 0%, #D4AF37 60%, #8A6914 100%);
-    color: #000;
-    box-shadow: 0 10px 26px rgba(212, 175, 55, 0.52), 0 0 0 4px rgba(255, 224, 102, 0.2);
-}
-
-/* ANGLED OPPONENT CARD FANS */
-.uno-opp-fan {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 8;
-}
-.uno-opp-fan .opp-mini-back {
-    width: 22px;
-    height: 32px;
-    border-radius: 4px;
-    background:
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.14) 0 2px, transparent 2px 5px),
-        linear-gradient(135deg, #2A1F0D, #080603);
-    border: 1.2px solid var(--mp-gold-bright);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
-    margin-left: -13px;
-    transform: rotate(var(--fan-a, 0deg));
-}
-.uno-opp-fan .opp-mini-back:first-child { margin-left: 0; }
-
-.seat-north .uno-opp-fan { bottom: -26px; left: 50%; transform: translateX(-50%); }
-.seat-west .uno-opp-fan { right: -34px; top: 50%; transform: translateY(-50%) rotate(90deg); }
-.seat-east .uno-opp-fan { left: -34px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
-
-/* OVERLAID BOTTOM HAND TRAY */
-body.cpl-arena-active .my-hand-panel {
-    position: fixed !important;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(76vw, 760px);
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 8px 6px !important;
-    margin: 0 !important;
-    z-index: 180;
-    pointer-events: none;
-}
-body.cpl-arena-active .my-hand-header { display: none !important; }
-body.cpl-arena-active .selected-card-action-bar { pointer-events: auto; margin-bottom: 6px; }
-body.cpl-arena-active .my-hand-cards {
-    pointer-events: auto;
-    min-height: 106px;
-    padding: 16px 12px 4px !important;
-}
-body.cpl-arena-active .table-seat.seat-south {
-    bottom: 10px;
-    left: 84px;
-    transform: none !important;
-}
-body.cpl-arena-active .table-won-pile.pile-team-a { bottom: 84px; left: 16px; }
-body.cpl-arena-active .table-won-pile.pile-team-b { top: 108px; right: 16px; }
-
-@media (max-height: 500px) and (orientation: landscape) {
-    body.cpl-arena-active .playing-card { width: 56px; height: 82px; padding: 3px 4px; }
-    body.cpl-arena-active .playing-card .c-rank { font-size: 0.92rem; }
-    body.cpl-arena-active .playing-card .c-suit-sm { font-size: 0.7rem; }
-    body.cpl-arena-active .my-hand-cards.fan-grip-mode .playing-card { margin-left: -20px; }
-    body.cpl-arena-active .center-trick-zone { width: 220px; height: 175px; }
-    body.cpl-arena-active .trick-slot { width: 56px; height: 80px; }
-    .uno-jumbotron { padding: 5px 10px; min-width: 155px; }
-    .uno-jumbo-scores { font-size: 1rem; }
-    .uno-action-orb { width: 64px; height: 64px; font-size: 0.6rem; bottom: 10px; right: 12px; }
-    .uno-chat-fab { width: 46px; height: 46px; bottom: 10px; left: 12px; }
-    body.cpl-arena-active .table-seat.seat-south { left: 66px; bottom: 8px; }
-    body.cpl-arena-active .table-won-pile { display: none !important; }
-}
-
-/* ==========================================================================
-   3. ALL 20 HIGH-CRAFT TRANSITIONS + LUXURY EXTRAS (ONLINE + OFFLINE)
-========================================================================== */
-
-/* #1 TOGGLE SQUASH */
-.mp-squash-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    user-select: none;
-    background: rgba(16, 18, 24, 0.9);
-    border: 1px solid var(--border-light);
-    padding: 4px 10px 4px 6px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
-.mp-squash-track {
-    width: 38px;
-    height: 20px;
-    border-radius: 999px;
-    background: #1e2430;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    position: relative;
-    transition: background 0.25s ease, border-color 0.25s ease;
-}
-.mp-squash-knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background: #cbd5e1;
-    transition: transform 0.34s var(--mp-bounce), width 0.14s ease, background 0.25s ease;
-}
-.mp-squash-toggle.is-on .mp-squash-track { background: rgba(16, 185, 129, 0.3); border-color: #10B981; }
-.mp-squash-toggle.is-on .mp-squash-knob { transform: translateX(18px); background: #34D399; }
-.mp-squash-toggle.squashing .mp-squash-knob { width: 22px; }
-
-/* #2 HOLD TO CONFIRM */
-.mp-hold-confirm { position: relative; overflow: hidden; }
-.mp-hold-confirm::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 224, 102, 0.4));
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.24s ease-out;
-    pointer-events: none;
-}
-.mp-hold-confirm.holding::before {
-    transform: scaleX(1);
-    transition: transform 1.1s linear;
-}
-
-/* #3 MAGNETIC BUTTON */
-.mp-magnetic { transition: transform 0.22s var(--mp-spring); will-change: transform; }
-.mp-magnetic-label { display: inline-flex; flex-direction: column; align-items: center; transition: transform 0.22s var(--mp-spring); pointer-events: none; }
-
-/* #4 TAB PILL GLIDE */
-.mp-glide-container { position: relative !important; }
-.mp-glide-pill {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 0;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--mp-gold-bright) 0%, var(--mp-gold) 55%, #AA8A29 100%);
-    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.42);
-    pointer-events: none;
-    z-index: 0;
-    transition: left 0.32s var(--mp-spring), width 0.36s var(--mp-bounce);
-}
-.mp-glide-container > button { position: relative; z-index: 1; }
-.mp-glide-container > button.active { background: transparent !important; box-shadow: none !important; color: #000 !important; }
-
-/* #5 SKELETON HANDOFF */
-.mp-skeleton-handoff { position: relative; overflow: hidden; }
-.mp-skeleton-handoff::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 20%, rgba(255, 224, 102, 0.14) 50%, transparent 80%);
-    transform: translateX(-100%);
-    animation: mpSkeletonSweep 0.72s var(--mp-spring) forwards;
-    pointer-events: none;
-}
-@keyframes mpSkeletonSweep { to { transform: translateX(100%); } }
-
-/* #6 BUTTON TO PROGRESS */
-.mp-btn-progress { position: relative; overflow: hidden; transition: border-radius 0.25s ease; }
-.mp-btn-progress.is-loading { color: transparent !important; pointer-events: none; border-radius: 999px !important; }
-.mp-btn-progress.is-loading::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0%;
-    background: linear-gradient(90deg, #10B981, #FFE066);
-    animation: mpProgressFill 0.8s var(--mp-spring) forwards;
-}
-@keyframes mpProgressFill { 0% { width: 10%; } 65% { width: 82%; } 100% { width: 100%; } }
-
-/* #7 ORIGIN-AWARE MENU */
-.modal-overlay .modal-content.mp-origin-pop {
-    animation: mpOriginExpand 0.32s var(--mp-spring) forwards !important;
-}
-@keyframes mpOriginExpand {
-    0% { transform: scale(0.28); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-}
-
-/* #8 SEARCH EXPAND */
-.mp-search-expand {
-    display: inline-flex;
-    align-items: center;
-    background: #121318;
-    border: 1.5px solid var(--border-light);
-    border-radius: 999px;
-    padding: 5px 10px;
-    width: 38px;
-    overflow: hidden;
-    transition: width 0.36s var(--mp-spring), border-color 0.25s ease;
-    cursor: pointer;
-    color: var(--mp-gold-bright);
-}
-.mp-search-expand.expanded { width: 220px; border-color: var(--mp-gold); }
-.mp-search-expand .mp-search-icon { flex-shrink: 0; margin-right: 8px; transition: transform 0.32s var(--mp-spring); }
-.mp-search-expand.expanded .mp-search-icon { transform: rotate(-14deg) scale(0.92); }
-.mp-search-expand input {
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--text-main);
-    font-size: 0.8rem;
-    width: 100%;
-    opacity: 0;
-    transition: opacity 0.2s ease 0.1s;
-}
-.mp-search-expand.expanded input { opacity: 1; }
-
-/* #9 VELOCITY TILT & #14 DRAG LIFT */
-.my-hand-cards .playing-card {
-    transition: transform 0.24s var(--mp-spring), margin 0.24s var(--mp-spring), box-shadow 0.24s ease;
-}
-.my-hand-cards .playing-card.mp-drag-lifted {
-    transform: translateY(-34px) scale(1.14) rotate(var(--vel-tilt, 0deg)) !important;
-    box-shadow: 0 26px 46px rgba(0, 0, 0, 0.92), 0 0 0 3px var(--mp-gold-bright) !important;
-    z-index: 80 !important;
-}
-.my-hand-cards .playing-card.mp-part-left {
-    transform: translateX(-14px) translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) !important;
-}
-.my-hand-cards .playing-card.mp-part-right {
-    transform: translateX(14px) translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg)) !important;
-}
-
-/* #11 THEME INK WIPE */
-#cpl-ink-wipe {
-    position: fixed;
-    inset: 0;
-    z-index: 24000;
-    pointer-events: none;
-    clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%));
-    background: radial-gradient(circle, rgba(212, 175, 55, 0.24), rgba(8, 10, 18, 0.62));
-    opacity: 0;
-}
-#cpl-ink-wipe.wiping { animation: mpInkWipe 0.62s var(--mp-spring) forwards; }
-@keyframes mpInkWipe {
-    0% { clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 1; }
-    65% { clip-path: circle(140% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0.7; }
-    100% { clip-path: circle(150% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0; }
-}
-
-/* #12 NUMBER ODOMETER */
-.mp-odo-roll { display: inline-block; animation: mpOdoTick 0.34s var(--mp-spring); }
-@keyframes mpOdoTick {
-    0% { transform: translateY(65%); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-}
-
-/* #15 AVATAR FAN-OUT */
-.mp-avatar-stack { display: inline-flex; align-items: center; }
-.mp-avatar-stack .mp-stack-item {
-    margin-left: -12px;
-    transition: margin 0.28s var(--mp-bounce), transform 0.28s var(--mp-bounce);
-}
-.mp-avatar-stack .mp-stack-item:first-child { margin-left: 0; }
-.mp-avatar-stack:hover .mp-stack-item { margin-left: 4px; transform: translateY(-3px) scale(1.08); }
-
-/* #16 TOAST STACK */
-.cpl-toast-container { align-items: center; }
-.cpl-toast-container .cpl-toast-item {
-    width: 100%;
-    transition: transform 0.28s var(--mp-spring), margin-bottom 0.28s var(--mp-spring), opacity 0.22s ease;
-}
-.cpl-toast-container:not(:hover) .cpl-toast-item:not(:last-child) {
-    margin-bottom: -32px;
-    transform: scale(0.93);
-    opacity: 0.7;
-}
-.cpl-toast-container:hover .cpl-toast-item { margin-bottom: 0; transform: scale(1); opacity: 1; }
-
-/* #17 SWIPE ACTIONS & #20 DELETE COLLAPSE */
+.top-nav,
+.arena-mode-switcher,
+.online-identity-bar,
+.trump-hud-bar,
+.trump-chat-sidebar,
+.modal-content,
+.stat-box,
 .active-room-item,
-.timeline-item {
-    transition: transform 0.26s var(--mp-spring), opacity 0.26s ease, max-height 0.32s ease;
-}
-.mp-delete-collapse {
-    animation: mpRowFoldAway 0.34s var(--mp-spring) forwards !important;
-    overflow: hidden !important;
-    pointer-events: none;
-}
-@keyframes mpRowFoldAway {
-    0% { transform: scaleY(1); opacity: 1; max-height: 120px; }
-    100% { transform: scaleY(0); opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; }
+.arena-card,
+.bot-diff-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* #18 CHECKMARK DRAW */
-.mp-check-svg { width: 20px; height: 20px; vertical-align: middle; margin-left: 6px; }
-.mp-check-circle { fill: none; stroke: #34D399; stroke-width: 2.5; stroke-dasharray: 66; stroke-dashoffset: 66; animation: mpDrawStroke 0.4s ease-out forwards; }
-.mp-check-tick { fill: none; stroke: #34D399; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; stroke-dashoffset: 26; animation: mpDrawStroke 0.28s ease-out 0.25s forwards; }
-@keyframes mpDrawStroke { to { stroke-dashoffset: 0; } }
-
-/* #19 CAROUSEL DEPTH */
-.arena-selector-grid .arena-card {
-    transition: transform 0.34s var(--mp-spring), opacity 0.34s ease, border-color 0.25s ease;
-}
-.arena-selector-grid:has(.arena-card.selected) .arena-card:not(.selected) {
-    transform: scale(0.94);
-    opacity: 0.74;
-}
-.arena-selector-grid .arena-card.selected,
-.arena-selector-grid .arena-card:hover {
-    transform: scale(1.03) translateY(-3px) !important;
-    opacity: 1 !important;
-    z-index: 4;
+body {
+  background: radial-gradient(ellipse at 50% -10%, #16212c 0%, #0a0d14 48%, #05070a 100%) !important;
+  color: var(--cpl-ivory);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* BONUS: TACTILE RIPPLE ON BUTTON PRESS */
-.mp-ripple-wave {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 224, 102, 0.38);
-    transform: scale(0);
-    animation: mpRippleBurst 0.5s ease-out forwards;
-    pointer-events: none;
+/* Ensure main content sits cleanly above luxury poker chips canvas */
+body > header,
+body > main,
+body > footer,
+body > .app-container,
+body > .main-wrapper,
+#section-offline-cpl,
+#section-online-trump,
+.arena-mode-switcher,
+.top-nav {
+  position: relative;
+  z-index: 2;
 }
-@keyframes mpRippleBurst {
-    to { transform: scale(3.5); opacity: 0; }
+
+/* ==========================================================================
+   1. LUXURY CASINO SURFACE SYSTEM (NO CHEAP YELLOW-GOLD BOXES)
+   ========================================================================== */
+.card-panel {
+  background: linear-gradient(165deg, rgba(18, 24, 34, 0.95) 0%, rgba(10, 13, 20, 0.96) 100%) !important;
+  border: 1px solid var(--cpl-brass-hairline) !important;
+  border-radius: var(--cpl-radius-lg) !important;
+  box-shadow: var(--cpl-shadow-card) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, rgba(235, 210, 155, 0.35) 50%, transparent 95%);
+  pointer-events: none;
+}
+
+.royal-title,
+.panel-title {
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: 0.06em;
+  color: var(--cpl-ivory) !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+.panel-title {
+  border-bottom: 1px solid var(--cpl-brass-hairline) !important;
+  padding-bottom: 10px;
+}
+
+/* Primary Luxury Brass CTA */
+.btn-primary {
+  background: linear-gradient(135deg, #c9a45c 0%, #e6cc93 48%, #b38b41 100%) !important;
+  color: #0b0d12 !important;
+  border: 1px solid rgba(255, 244, 214, 0.45) !important;
+  border-radius: var(--cpl-radius-md) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.22s var(--cpl-ease-spring), box-shadow 0.22s ease, filter 0.2s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(212, 180, 114, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+.btn-secondary,
+.btn-outline {
+  background: rgba(20, 26, 38, 0.92) !important;
+  color: var(--cpl-ivory) !important;
+  border: 1px solid var(--cpl-brass-dim) !important;
+  border-radius: var(--cpl-radius-md) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s var(--cpl-ease-spring);
+}
+
+.btn-secondary:hover,
+.btn-outline:hover {
+  border-color: var(--cpl-brass) !important;
+  background: rgba(30, 38, 54, 0.96) !important;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #98222d 0%, #c73642 100%) !important;
+  border: 1px solid rgba(255, 165, 173, 0.3) !important;
+  border-radius: var(--cpl-radius-md) !important;
+  color: #fff !important;
+}
+
+.light-input,
+select.light-input {
+  background: rgba(8, 11, 17, 0.95) !important;
+  border: 1px solid rgba(212, 180, 114, 0.22) !important;
+  border-radius: var(--cpl-radius-sm) !important;
+  color: var(--cpl-ivory) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.light-input:focus {
+  border-color: var(--cpl-brass) !important;
+  box-shadow: 0 0 0 3px rgba(212, 180, 114, 0.14) !important;
+  outline: none !important;
+}
+
+.format-badge {
+  background: rgba(212, 180, 114, 0.12) !important;
+  color: var(--cpl-brass-bright) !important;
+  border: 1px solid rgba(212, 180, 114, 0.28) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+
+/* ==========================================================================
+   2. TRANSITION 4: TAB PILL GLIDE (FRONT EDGE MOVES FIRST, BACK CATCHES UP)
+   ========================================================================== */
+.arena-mode-switcher,
+#offline-top-nav,
+#online-top-nav {
+  position: relative !important;
+  background: rgba(11, 15, 22, 0.94) !important;
+  border: 1px solid var(--cpl-brass-hairline) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+.arena-mode-switcher > button,
+#offline-top-nav > button,
+#online-top-nav > button {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  border: none !important;
+  color: var(--cpl-muted) !important;
+  border-radius: 999px !important;
+  transition: color 0.25s ease !important;
+}
+
+.arena-mode-switcher > button.active,
+#offline-top-nav > button.active,
+#online-top-nav > button.active {
+  color: #090b10 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.cpl-glide-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c9a45c 0%, #ead19a 55%, #b89044 100%);
+  box-shadow: 0 6px 18px rgba(212, 180, 114, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  z-index: 1;
+  pointer-events: none;
+  will-change: left, width;
+  transition:
+    left 0.34s cubic-bezier(0.22, 1.15, 0.36, 1),
+    width 0.38s cubic-bezier(0.32, 1.25, 0.4, 1);
+}
+
+.cpl-glide-pill.gliding-right {
+  transition:
+    width 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) 0.05s;
+}
+
+.cpl-glide-pill.gliding-left {
+  transition:
+    left 0.22s cubic-bezier(0.22, 1.15, 0.36, 1),
+    width 0.34s cubic-bezier(0.32, 1.2, 0.4, 1) 0.04s;
+}
+
+/* ==========================================================================
+   3. 8 BALL POOL-STYLE ONLINE LOBBY & TRANSITION 19: CAROUSEL DEPTH
+   ========================================================================== */
+.online-identity-bar {
+  background: linear-gradient(95deg, rgba(16, 23, 35, 0.96) 0%, rgba(11, 28, 22, 0.95) 55%, rgba(15, 19, 28, 0.96) 100%) !important;
+  border: 1px solid rgba(212, 180, 114, 0.26) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55) !important;
+  padding: 12px 18px !important;
+}
+
+#online-arena-selector-grid.arena-selector-grid {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 18px !important;
+  overflow-x: auto !important;
+  scroll-snap-type: x mandatory;
+  padding: 22px 16% 26px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  align-items: stretch;
+}
+
+#online-arena-selector-grid::-webkit-scrollbar {
+  display: none;
+}
+
+#online-arena-selector-grid .arena-card {
+  flex: 0 0 235px !important;
+  min-height: 158px;
+  scroll-snap-align: center;
+  border-radius: 18px !important;
+  border: 1px solid rgba(212, 180, 114, 0.22) !important;
+  background: linear-gradient(155deg, #121a26 0%, #0a0f17 100%) !important;
+  padding: 16px !important;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transform: scale(0.88);
+  opacity: 0.58;
+  filter: blur(1.2px) saturate(0.72);
+  transition:
+    transform 0.42s var(--cpl-ease-spring),
+    opacity 0.36s ease,
+    filter 0.36s ease,
+    border-color 0.3s ease,
+    box-shadow 0.36s ease !important;
+  will-change: transform, opacity, filter;
+}
+
+/* Bespoke 8-Ball-Pool style venue table palettes */
+#online-arena-selector-grid .arena-card[data-arena="tapri"],
+#online-arena-selector-grid .arena-card:nth-child(1) {
+  background: radial-gradient(circle at 80% 15%, rgba(196, 128, 52, 0.32), transparent 55%),
+              linear-gradient(160deg, #24180e 0%, #100b07 100%) !important;
+}
+#online-arena-selector-grid .arena-card[data-arena="beach"],
+#online-arena-selector-grid .arena-card:nth-child(2) {
+  background: radial-gradient(circle at 80% 15%, rgba(28, 178, 168, 0.34), transparent 55%),
+              linear-gradient(160deg, #0c2529 0%, #071217 100%) !important;
+}
+#online-arena-selector-grid .arena-card[data-arena="mountain"],
+#online-arena-selector-grid .arena-card:nth-child(3) {
+  background: radial-gradient(circle at 80% 15%, rgba(102, 162, 224, 0.32), transparent 55%),
+              linear-gradient(160deg, #111f30 0%, #09101a 100%) !important;
+}
+#online-arena-selector-grid .arena-card[data-arena="darbar"],
+#online-arena-selector-grid .arena-card:nth-child(4) {
+  background: radial-gradient(circle at 80% 15%, rgba(188, 44, 62, 0.36), transparent 55%),
+              linear-gradient(160deg, #290e14 0%, #120709 100%) !important;
+}
+#online-arena-selector-grid .arena-card[data-arena="vegas"],
+#online-arena-selector-grid .arena-card:nth-child(5) {
+  background: radial-gradient(circle at 80% 15%, rgba(23, 155, 108, 0.38), transparent 55%),
+              linear-gradient(160deg, #0b2b1e 0%, #06130e 100%) !important;
+}
+#online-arena-selector-grid .arena-card[data-arena="monte_carlo"],
+#online-arena-selector-grid .arena-card:nth-child(6) {
+  background: radial-gradient(circle at 80% 15%, rgba(146, 84, 212, 0.36), transparent 55%),
+              linear-gradient(160deg, #1c102e 0%, #0b0714 100%) !important;
+}
+
+#online-arena-selector-grid .arena-card.cpl-carousel-center,
+#online-arena-selector-grid .arena-card.selected,
+#online-arena-selector-grid .arena-card.active {
+  transform: scale(1.06) translateY(-4px) !important;
+  opacity: 1 !important;
+  filter: blur(0px) saturate(1.12) !important;
+  border-color: var(--cpl-brass) !important;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(235, 210, 155, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  z-index: 4;
+}
+
+#online-arena-selector-grid .arena-card:hover:not(.selected):not(.active) {
+  opacity: 0.85;
+  filter: blur(0.3px) saturate(0.95);
+  transform: scale(0.95);
+}
+
+.bot-difficulty-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px !important;
+  background: rgba(7, 10, 15, 0.9);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--cpl-brass-hairline);
+}
+
+.bot-diff-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  padding: 10px 8px !important;
+  transition: all 0.24s var(--cpl-ease-spring) !important;
+}
+
+.bot-diff-btn.active {
+  background: linear-gradient(150deg, rgba(212, 180, 114, 0.22), rgba(212, 180, 114, 0.08)) !important;
+  border-color: var(--cpl-brass) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ==========================================================================
+   4. UNO MOBILE-STYLE 3D PERSPECTIVE LANDSCAPE ONLINE ARENA
+   ========================================================================== */
+body.cpl-arena-immersive {
+  overflow: hidden !important;
+  background: #040609 !important;
+}
+
+body.cpl-arena-immersive > header,
+body.cpl-arena-immersive .arena-mode-switcher,
+body.cpl-arena-immersive #online-top-nav,
+body.cpl-arena-immersive .online-identity-bar,
+body.cpl-arena-immersive #offline-secret-footer {
+  display: none !important;
+}
+
+body.cpl-arena-immersive #section-online-trump {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100vw !important;
+  height: 100vh !important;
+}
+
+body.cpl-arena-immersive #online-view-arena {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: radial-gradient(ellipse at 50% 42%, #13222d 0%, #070b10 68%, #030508 100%);
+  overflow: hidden !important;
+  z-index: 100 !important;
+}
+
+/* Hide legacy bulky top HUD bar inside immersive mode — replaced by sleek UNO HUD Layer */
+body.cpl-arena-immersive .trump-hud-bar {
+  position: fixed !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  height: 1px !important;
+  width: 1px !important;
+  overflow: hidden !important;
+}
+
+body.cpl-arena-immersive .trump-arena-layout {
+  display: block !important;
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  perspective: 1200px;
+}
+
+/* 3D Perspective Stadium Table Felt */
+body.cpl-arena-immersive #trump-table-felt.trump-table-felt {
+  position: absolute !important;
+  inset: 44px 48px 132px 48px !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  border-radius: 220px / 150px !important;
+  border: 10px solid #231811 !important;
+  outline: 2px solid rgba(212, 180, 114, 0.42);
+  outline-offset: -8px;
+  box-shadow:
+    0 34px 70px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(212, 180, 114, 0.25),
+    inset 0 0 90px rgba(0, 0, 0, 0.65),
+    inset 0 2px 18px rgba(255, 255, 255, 0.08) !important;
+  transform: rotateX(11deg);
+  transform-style: preserve-3d;
+  overflow: visible !important;
+  transition: background 0.55s ease, box-shadow 0.55s ease;
+}
+
+/* 6 Authentic Casino Felt Themes */
+#trump-table-felt.arena-vegas {
+  background: radial-gradient(ellipse at 50% 45%, #11573c 0%, #093424 58%, #051c14 100%) !important;
+}
+#trump-table-felt.arena-darbar {
+  background: radial-gradient(ellipse at 50% 45%, #661722 0%, #3d0c14 58%, #1d0509 100%) !important;
+}
+#trump-table-felt.arena-monte_carlo {
+  background: radial-gradient(ellipse at 50% 45%, #2a1847 0%, #170c29 58%, #0b0514 100%) !important;
+}
+#trump-table-felt.arena-beach {
+  background: radial-gradient(ellipse at 50% 45%, #0e525c 0%, #08323a 58%, #04191e 100%) !important;
+}
+#trump-table-felt.arena-mountain {
+  background: radial-gradient(ellipse at 50% 45%, #193859 0%, #0e2238 58%, #07111e 100%) !important;
+}
+#trump-table-felt.arena-tapri {
+  background: radial-gradient(ellipse at 50% 45%, #4d3219 0%, #2d1c0d 58%, #170e06 100%) !important;
+}
+
+/* Glowing Clockwise Turn Direction Ring around Center Trick Zone */
+.cpl-turn-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(350px, 52vw);
+  height: min(210px, 42vh);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed rgba(212, 180, 114, 0.34);
+  box-shadow: 0 0 28px rgba(212, 180, 114, 0.14), inset 0 0 24px rgba(212, 180, 114, 0.08);
+  pointer-events: none;
+  z-index: 1;
+  animation: cplRingPulse 3.6s ease-in-out infinite;
+}
+
+.cpl-turn-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgba(235, 210, 155, 0.85);
+  border-right-color: rgba(235, 210, 155, 0.25);
+  animation: cplOrbitSpin 7s linear infinite;
+}
+
+@keyframes cplOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cplRingPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+/* Physical Perspective-Angled Opponent Card Fans */
+.cpl-opp-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 36px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+
+.cpl-opp-card-back {
+  width: 24px;
+  height: 35px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(45deg, rgba(212, 180, 114, 0.16) 0 2px, transparent 2px 5px),
+    linear-gradient(145deg, #7c1824 0%, #430a12 100%);
+  border: 1px solid rgba(235, 210, 155, 0.65);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  margin-left: -14px;
+  transform-origin: bottom center;
+  transition: transform 0.28s var(--cpl-ease-spring), opacity 0.25s ease;
+}
+
+.cpl-opp-card-back:first-child {
+  margin-left: 0;
+}
+
+#table-seat-west .cpl-opp-fan {
+  transform: rotate(10deg) scale(0.92);
+}
+
+#table-seat-east .cpl-opp-fan {
+  transform: rotate(-10deg) scale(0.92);
+}
+
+#table-seat-north .cpl-opp-fan {
+  transform: scale(0.96);
+}
+
+/* Bottom Fanned Player Hand Dock */
+body.cpl-arena-immersive .player-hand-dock,
+body.cpl-arena-immersive .my-hand-section,
+body.cpl-arena-immersive #my-hand-cards {
+  position: relative;
+  z-index: 40;
+}
+
+body.cpl-arena-immersive #my-hand-cards {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 8px !important;
+  transform: translateX(-50%) !important;
+  width: min(820px, 72vw) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-end !important;
+  padding: 16px 24px 6px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: auto !important;
+}
+
+/* ==========================================================================
+   5. ISOLATED UNO HUD LAYER (MOUNTED ON document.body — ZERO FREEZE RISK)
+   ========================================================================== */
+#cpl-uno-hud-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 220;
+  display: none;
+  font-family: 'Poppins', sans-serif;
+}
+
+body.cpl-arena-immersive #cpl-uno-hud-layer {
+  display: block;
+}
+
+#cpl-uno-hud-layer .uno-hud-interactive {
+  pointer-events: auto;
+}
+
+/* Top-Left Compact Match Capsule */
+.uno-hud-tl {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uno-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.92);
+  border: 1px solid rgba(212, 180, 114, 0.28);
+  color: var(--cpl-ivory);
+  font-size: 0.74rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s var(--cpl-ease-spring);
+}
+
+.uno-pill:hover {
+  border-color: var(--cpl-brass);
+  transform: translateY(-1px);
+}
+
+.uno-pill svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--cpl-brass-bright);
+  fill: none;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.uno-clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--cpl-brass-bright);
+  letter-spacing: 0.04em;
+}
+
+/* Top-Right Angled Jumbotron Scoreboard + Liquid KOT Vessel */
+.uno-hud-tr {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.uno-jumbotron {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(16, 22, 33, 0.95) 0%, rgba(9, 12, 18, 0.96) 100%);
+  border: 1px solid rgba(212, 180, 114, 0.34);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.uno-team-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 66px;
+  cursor: pointer;
+}
+
+.uno-team-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cpl-muted);
+  max-width: 78px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uno-team-score {
+  font-family: 'Cinzel', serif;
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--cpl-ivory);
+  line-height: 1.1;
+}
+
+.uno-team-col.team-a .uno-team-score { color: #67d4a7; }
+.uno-team-col.team-b .uno-team-score { color: #f0868e; }
+
+.uno-trump-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 12px;
+  background: rgba(212, 180, 114, 0.12);
+  border: 1px solid rgba(212, 180, 114, 0.32);
+  min-width: 58px;
+}
+
+.uno-trump-kicker {
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cpl-brass);
+}
+
+.uno-trump-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--cpl-ivory);
+}
+
+/* TRANSITION 10: LIQUID HEART / LIQUID KOT VESSEL */
+.uno-liquid-kot {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(10, 14, 21, 0.94);
+  border: 1px solid rgba(212, 180, 114, 0.36);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.uno-liquid-fill {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: 0;
+  height: var(--kot-pct, 0%);
+  background: linear-gradient(180deg, rgba(235, 198, 112, 0.92) 0%, rgba(199, 54, 66, 0.95) 100%);
+  transition: height 0.72s cubic-bezier(0.22, 1.15, 0.36, 1);
+  z-index: 1;
+}
+
+.uno-liquid-fill::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 200%;
+  height: 14px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 240, 200, 0.55) 0%, transparent 72%);
+  border-radius: 45%;
+  animation: cplLiquidWave 2.8s linear infinite;
+}
+
+.uno-liquid-kot.sloshing .uno-liquid-fill {
+  animation: cplLiquidSlosh 0.75s ease-out;
+}
+
+@keyframes cplLiquidWave {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes cplLiquidSlosh {
+  0% { transform: skewY(0deg); }
+  25% { transform: skewY(7deg); }
+  55% { transform: skewY(-5deg); }
+  80% { transform: skewY(2.5deg); }
+  100% { transform: skewY(0deg); }
+}
+
+.uno-liquid-text {
+  position: relative;
+  z-index: 2;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.uno-liquid-num {
+  display: block;
+  font-size: 0.92rem;
+  font-family: 'Cinzel', serif;
+}
+
+/* Top-Center Floating Phase Banner (Text Decode Target) */
+.uno-phase-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(11, 16, 24, 0.92);
+  border: 1px solid rgba(212, 180, 114, 0.32);
+  color: var(--cpl-brass-bright);
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  max-width: 34vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bottom-Left Floating Chat & Tactical Intel Trigger */
+.uno-hud-bl {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uno-fab-chat {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1b2434 0%, #0d121b 100%);
+  border: 1.5px solid var(--cpl-brass);
+  color: var(--cpl-brass-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+  transition: transform 0.24s var(--cpl-ease-spring), box-shadow 0.24s ease;
+}
+
+.uno-fab-chat:hover {
+  transform: scale(1.07);
+  box-shadow: 0 16px 34px rgba(212, 180, 114, 0.28);
+}
+
+.uno-fab-chat svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+/* TRANSITION 7: ORIGIN-AWARE FLOATING CHAT DRAWER IN ARENA */
+body.cpl-arena-immersive .trump-chat-sidebar {
+  position: fixed !important;
+  left: 18px !important;
+  bottom: 84px !important;
+  width: min(350px, 84vw) !important;
+  max-height: min(64vh, 460px) !important;
+  z-index: 240 !important;
+  transform-origin: bottom left !important;
+  transform: scale(0.18) translate(-24px, 32px) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  border: 1px solid rgba(212, 180, 114, 0.36) !important;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.82) !important;
+  transition:
+    transform 0.34s var(--cpl-ease-spring),
+    opacity 0.24s ease !important;
+  overflow-y: auto !important;
+}
+
+body.cpl-arena-immersive .trump-chat-sidebar.cpl-drawer-open {
+  transform: scale(1) translate(0, 0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Bottom-Right Contextual Action Orb (UNO Call Button Equivalent) */
+.uno-hud-br {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+}
+
+.uno-action-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 200, 0.65);
+  background: radial-gradient(circle at 32% 28%, #ebd29b 0%, #c69a49 52%, #7d591d 100%);
+  color: #0b0d12;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 26px rgba(212, 180, 114, 0.35);
+  transition: transform 0.22s var(--cpl-ease-spring), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.uno-action-orb.orb-throw {
+  background: radial-gradient(circle at 32% 28%, #47e0a5 0%, #149666 56%, #0a4d34 100%);
+  color: #04140d;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 32px rgba(23, 185, 124, 0.48);
+  animation: cplOrbPulse 1.6s ease-in-out infinite;
+}
+
+.uno-action-orb.orb-kholdo {
+  background: radial-gradient(circle at 32% 28%, #ff7a84 0%, #c73642 56%, #6f151d 100%);
+  color: #fff;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 32px rgba(199, 54, 66, 0.52);
+  animation: cplOrbPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes cplOrbPulse {
+  0%, 100% { box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 22px rgba(235, 210, 155, 0.34); }
+  50% { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75), 0 0 42px rgba(235, 210, 155, 0.65); }
+}
+
+/* ==========================================================================
+   6. MOBILE LANDSCAPE ROTATION GUARD (ACTIVE ONLY IN PORTRAIT ONLINE ARENA)
+   ========================================================================== */
+#cpl-landscape-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 40%, #152130 0%, #070a0f 100%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  gap: 16px;
+}
+
+#cpl-landscape-guard .guard-phone {
+  width: 64px;
+  height: 104px;
+  border-radius: 12px;
+  border: 2.5px solid var(--cpl-brass);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cplRotatePhone 2.2s ease-in-out infinite;
+}
+
+@keyframes cplRotatePhone {
+  0%, 15% { transform: rotate(0deg); }
+  55%, 85% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+#cpl-landscape-guard h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--cpl-brass-bright);
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#cpl-landscape-guard p {
+  color: var(--cpl-muted);
+  max-width: 290px;
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  body.cpl-arena-immersive:not(.cpl-portrait-override) #cpl-landscape-guard {
+    display: flex;
+  }
+}
+
+/* ==========================================================================
+   7. REMAINING HIGH-CRAFT TRANSITIONS (1–20 COMPLETE SUITE)
+   ========================================================================== */
+
+/* TRANSITION 1: TOGGLE SQUASH */
+.deck-color-toggle-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s var(--cpl-ease-spring), background 0.24s ease, border-color 0.24s ease !important;
+}
+
+.deck-color-toggle-btn.cpl-squashing {
+  animation: cplToggleSquash 0.34s var(--cpl-ease-spring);
+}
+
+@keyframes cplToggleSquash {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.14, 0.84); }
+  70% { transform: scale(0.95, 1.06); }
+  100% { transform: scale(1, 1); }
+}
+
+/* TRANSITION 2: HOLD TO CONFIRM (DRAINS BACK IF RELEASED EARLY) */
+.cpl-hold-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cpl-hold-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(199, 54, 66, 0.55), rgba(235, 90, 102, 0.85));
+  pointer-events: none;
+  z-index: 0;
+  transition: width 0.32s ease-out;
+}
+
+.cpl-hold-btn.holding .cpl-hold-fill {
+  width: 100%;
+  transition: width 0.95s linear;
+}
+
+.cpl-hold-btn > *:not(.cpl-hold-fill) {
+  position: relative;
+  z-index: 1;
+}
+
+/* TRANSITION 3: MAGNETIC BUTTON (LEANS TOWARD CURSOR, LABEL LEANS FURTHER) */
+.cpl-magnetic {
+  will-change: transform;
+  transition: transform 0.28s var(--cpl-ease-spring);
+}
+
+.cpl-magnetic .cpl-mag-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  will-change: transform;
+  transition: transform 0.24s var(--cpl-ease-spring);
+  pointer-events: none;
+}
+
+/* TRANSITION 5: SKELETON HANDOFF (SHIMMER REVEALS CONTENT) */
+.cpl-skeleton-handoff {
+  position: relative;
+  overflow: hidden;
+}
+
+.cpl-skeleton-handoff::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(235, 210, 155, 0.16) 48%, transparent 76%);
+  transform: translateX(-100%);
+  animation: cplShimmerReveal 0.72s var(--cpl-ease-smooth) forwards;
+  pointer-events: none;
+  z-index: 5;
+}
+
+@keyframes cplShimmerReveal {
+  0% { transform: translateX(-100%); opacity: 1; }
+  85% { transform: translateX(100%); opacity: 0.9; }
+  100% { transform: translateX(115%); opacity: 0; }
+}
+
+/* TRANSITION 6: BUTTON TO PROGRESS */
+.cpl-btn-progress {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: border-radius 0.3s ease, transform 0.24s ease !important;
+}
+
+.cpl-btn-progress.cpl-is-loading {
+  border-radius: 999px !important;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.cpl-btn-progress.cpl-is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #b89044, #f2ddaa, #b89044);
+  animation: cplProgressSweep 0.95s var(--cpl-ease-smooth) forwards;
+}
+
+@keyframes cplProgressSweep {
+  0% { width: 8%; }
+  70% { width: 88%; }
+  100% { width: 100%; }
+}
+
+/* TRANSITION 8: SEARCH EXPAND (ICON UNROLLS INTO FIELD) */
+.cpl-search-expand {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(9, 13, 20, 0.94);
+  border: 1px solid rgba(212, 180, 114, 0.28);
+  padding: 0 6px;
+  transition: width 0.36s var(--cpl-ease-spring), border-color 0.24s ease, box-shadow 0.24s ease;
+  width: 36px;
+  overflow: hidden;
+}
+
+.cpl-search-expand.expanded {
+  width: 220px;
+  border-color: var(--cpl-brass);
+  box-shadow: 0 0 0 3px rgba(212, 180, 114, 0.14);
+}
+
+.cpl-search-expand button {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--cpl-brass-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.cpl-search-expand input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--cpl-ivory);
+  font-size: 0.78rem;
+  padding: 0 8px;
+  outline: none;
+  opacity: 0;
+  transition: opacity 0.22s ease 0.1s;
+}
+
+.cpl-search-expand.expanded input {
+  opacity: 1;
+}
+
+/* TRANSITION 9 & 14: VELOCITY TILT + DRAG LIFT ON HAND CARDS */
+#my-hand-cards .hand-card,
+#my-hand-cards .playing-card {
+  transition:
+    transform 0.26s var(--cpl-ease-spring),
+    margin 0.26s var(--cpl-ease-spring),
+    box-shadow 0.24s ease !important;
+  will-change: transform;
+}
+
+#my-hand-cards .hand-card.cpl-drag-lifting,
+#my-hand-cards .playing-card.cpl-drag-lifting {
+  transform: translateY(-28px) scale(1.1) rotate(var(--cpl-vel-tilt, 0deg)) !important;
+  box-shadow: 0 26px 46px rgba(0, 0, 0, 0.78), 0 0 0 1.5px rgba(235, 210, 155, 0.7) !important;
+  z-index: 60 !important;
+}
+
+#my-hand-cards .cpl-neighbor-left {
+  transform: translateX(-14px) rotate(-3deg) !important;
+}
+
+#my-hand-cards .cpl-neighbor-right {
+  transform: translateX(14px) rotate(3deg) !important;
+}
+
+/* TRANSITION 11: THEME INK WIPE OVERLAY */
+#cpl-ink-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  opacity: 0;
+  background: radial-gradient(circle at var(--wipe-x, 50%) var(--wipe-y, 50%), var(--wipe-color, rgba(212, 180, 114, 0.28)), rgba(7, 10, 15, 0.85));
+}
+
+#cpl-ink-wipe.wiping {
+  animation: cplInkWipeAnim 0.62s var(--cpl-ease-smooth) forwards;
+}
+
+@keyframes cplInkWipeAnim {
+  0% { clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0.92; }
+  65% { clip-path: circle(140% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0.42; }
+  100% { clip-path: circle(155% at var(--wipe-x, 50%) var(--wipe-y, 50%)); opacity: 0; }
+}
+
+/* TRANSITION 12: NUMBER ODOMETER */
+.cpl-odometer {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: hidden;
+  line-height: 1.1;
+}
+
+.cpl-odo-digit {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.cpl-odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.48s var(--cpl-ease-spring);
+  will-change: transform;
+}
+
+.cpl-odo-strip span {
+  height: 1.1em;
+  line-height: 1.1em;
+  display: block;
+}
+
+/* TRANSITION 15: AVATAR FAN-OUT */
+.cpl-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.cpl-avatar-pip {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #243044, #101622);
+  border: 1.5px solid var(--cpl-brass);
+  color: var(--cpl-brass-bright);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -10px;
+  transition: margin 0.3s var(--cpl-ease-spring), transform 0.3s var(--cpl-ease-spring);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.cpl-avatar-pip:first-child { margin-left: 0; }
+
+.cpl-avatar-stack:hover .cpl-avatar-pip,
+.active-room-item:hover .cpl-avatar-pip {
+  margin-left: 4px;
+  transform: translateY(-2px) scale(1.06);
+}
+
+/* TRANSITION 16: TOAST STACK (COMPRESS INTO PILE, EXPAND ON HOVER/TAP) */
+#cpl-toast-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 8px;
+  pointer-events: auto !important;
+}
+
+#cpl-toast-container.cpl-stacked > * {
+  transition: transform 0.34s var(--cpl-ease-spring), opacity 0.28s ease, margin 0.34s var(--cpl-ease-spring) !important;
+}
+
+#cpl-toast-container.cpl-stacked:not(:hover):not(.cpl-stack-expanded) > *:not(:last-child) {
+  margin-bottom: -44px !important;
+  transform: scale(0.92) translateY(6px);
+  opacity: 0.72;
+}
+
+#cpl-toast-container.cpl-stacked:not(:hover):not(.cpl-stack-expanded) > *:nth-last-child(n+3) {
+  transform: scale(0.84) translateY(12px);
+  opacity: 0.42;
+}
+
+/* TRANSITION 17: SWIPE ACTIONS ON PUBLIC ROOM ROWS */
+.active-room-item {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid var(--cpl-brass-hairline) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(150deg, rgba(19, 25, 36, 0.94), rgba(11, 15, 22, 0.96)) !important;
+  transition: transform 0.28s var(--cpl-ease-spring), max-height 0.36s ease, opacity 0.3s ease, margin 0.36s ease, padding 0.36s ease !important;
+}
+
+/* TRANSITION 18: CHECKMARK DRAW */
+.cpl-check-svg {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cpl-check-svg circle {
+  fill: none;
+  stroke: #34d399;
+  stroke-width: 2;
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: cplDrawStroke 0.42s var(--cpl-ease-smooth) forwards;
+}
+
+.cpl-check-svg path {
+  fill: none;
+  stroke: #34d399;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: cplDrawStroke 0.32s var(--cpl-ease-smooth) 0.24s forwards;
+}
+
+@keyframes cplDrawStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+/* TRANSITION 20: DELETE COLLAPSE */
+.cpl-delete-collapsing {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  border-width: 0 !important;
+  transform: scaleY(0.2) translateX(-28px) !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   8. OFFLINE CPL LUXURY UPGRADE (STANDINGS, ARCHIVES 3D FLIP & RECORDS)
+   ========================================================================== */
+#section-offline-cpl table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+#section-offline-cpl thead th {
+  color: var(--cpl-brass) !important;
+  font-family: 'Cinzel', serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--cpl-brass-dim) !important;
+}
+
+#section-offline-cpl tbody tr {
+  background: rgba(16, 22, 33, 0.88) !important;
+  transition: transform 0.22s var(--cpl-ease-spring), background 0.22s ease;
+}
+
+#section-offline-cpl tbody tr:hover {
+  background: rgba(24, 33, 49, 0.96) !important;
+  transform: translateX(3px);
+}
+
+#archive-flip-card {
+  border-radius: 20px !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(212, 180, 114, 0.28) !important;
+}
+
+/* Origin-Aware Modal Pop-In */
+.modal-overlay:not(.hidden-view) .modal-content,
+.modal:not(.hidden-view) .modal-content {
+  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+  animation: cplOriginGrow 0.32s var(--cpl-ease-spring) both;
+}
+
+@keyframes cplOriginGrow {
+  from { transform: scale(0.84); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Compact Mobile Landscape Adjustments for Online Arena */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.cpl-arena-immersive #trump-table-felt.trump-table-felt {
+    inset: 38px 34px 96px 34px !important;
+    border-width: 7px !important;
+  }
+  .uno-jumbotron {
+    padding: 5px 10px;
+    gap: 8px;
+  }
+  .uno-team-score { font-size: 1.05rem; }
+  .uno-liquid-kot { width: 44px; height: 44px; }
+  .uno-action-orb { width: 64px; height: 64px; font-size: 0.64rem; }
+  .uno-fab-chat { width: 46px; height: 46px; }
+  body.cpl-arena-immersive #my-hand-cards {
+    bottom: 2px !important;
+    padding: 8px 12px 2px !important;
+  }
 }
